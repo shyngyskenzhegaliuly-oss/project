@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Іс-шаралар | QalaFestOps</title>
+    <link rel="stylesheet" href="../style_for_project.css">
+</head>
+<body>
+
+<header>
+    <h1 class="logo">QalaFestOps</h1>
+
+    <nav>
+        <a href="../Main.html">Басты бет</a>
+        <a href="events.html">Іс-шаралар</a>
+        <a href="bookings.html">Броньдарым</a>
+        <a href="register.html">Тіркелу</a>
+    </nav>
+</header>
+
+<main>
+    <section class="page-heading">
+        <h2>Фестиваль іс-шаралары</h2>
+        <p>Өзіңізге ұнайтын іс-шараны таңдап, орныңызды брондаңыз.</p>
+    </section>
+
+    <section class="events">
+        <p id="weather">Ауа райы жүктелуде...</p>
+        <p class="source"><a href="https://open-meteo.com/">Дереккөз: Open-Meteo</a> · <a href="https://open-meteo.com/en/license">CC BY 4.0</a></p>
+        <input class="search" id="search" type="search" placeholder="Іс-шара іздеу" aria-label="Іс-шара іздеу">
+        <p id="status" role="status"></p>
+        <div class="cards" id="events-list"></div>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 QalaFest Ops</p>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

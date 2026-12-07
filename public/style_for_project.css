@@ -1,0 +1,249 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101522;
+    color: white;
+}
+
+a {
+    text-decoration: none;
+}
+
+.logo {
+    text-align: center;
+    padding: 25px;
+    margin-right: 200px;
+    color: #60a5fa;
+}
+
+nav {
+    position: fixed;
+    right: 0;
+    top: 90px;
+    bottom: 40px;
+    width: 180px;
+    background: #192438;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    color: #b8c7dc;
+}
+
+nav a:hover {
+    color: #60a5fa;
+}
+
+main {
+    margin-left: 20px;
+    margin-right: 200px;
+    padding: 30px;
+    min-height: 80vh;
+    background: #141d2d;
+}
+
+.hero {
+    padding: 50px 30px;
+    background: #163b65;
+    border-radius: 20px;
+}
+
+.hero p {
+    margin: 20px 0 30px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 15px 25px;
+    background: #2563eb;
+    color: white;
+    border-radius: 10px;
+}
+
+.page-heading p {
+    margin-top: 10px;
+}
+
+.events {
+    margin-top: 30px;
+}
+
+.events h2 {
+    margin-bottom: 20px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 25px;
+    background: #192438;
+    border-radius: 15px;
+}
+
+.card h3 {
+    color: #60a5fa;
+}
+
+.card-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.event-button,
+.delete-button {
+    margin-top: auto;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.event-button {
+    background: #2563eb;
+}
+
+.event-button:disabled {
+    background: #334155;
+    cursor: not-allowed;
+}
+
+.delete-button {
+    background: #dc3545;
+}
+
+footer {
+    margin-right: 200px;
+    padding: 20px;
+    text-align: center;
+}
+
+/* @keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+} */
+
+.hero,
+.page-heading,
+.card,
+.form {
+    animation: appear 0.6s ease;
+}
+
+.card,
+.btn,
+.event-button,
+.delete-button,
+nav a {
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+}
+
+.btn:hover,
+.event-button:not(:disabled):hover,
+.delete-button:hover,
+nav a:hover {
+    transform: scale(1.05);
+}
+
+main:has(.form) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 550px;
+    margin-top: 30px;
+    padding: 40px;
+    background: #192438;
+    border-radius: 20px;
+}
+
+.form input {
+    padding: 18px;
+    font-size: 18px;
+    border: 1px solid #2b3d59;
+    border-radius: 10px;
+    background: #101522;
+    color: white;
+}
+
+.form button {
+    padding: 18px;
+    font-size: 18px;
+}
+
+#message {
+    margin-top: 20px;
+    color: #93c5fd;
+}
+
+@media (max-width: 600px) {
+    .logo,
+    footer {
+        margin-right: 0;
+    }
+
+    nav {
+        position: static;
+        width: 100%;
+        flex-direction: row;
+        padding: 15px;
+        gap: 20px;
+    }
+
+    main {
+        margin: 0;
+        padding: 15px;
+    }
+}
+
+.search {
+    width: 100%;
+    margin: 15px 0;
+    padding: 14px;
+    font-size: 16px;
+    border: 1px solid #2b3d59;
+    border-radius: 10px;
+    background: #101522;
+    color: white;
+}
+
+.source a {
+    color: #60a5fa;
+}

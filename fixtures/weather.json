@@ -1,0 +1,6 @@
+{
+  "latitude": 44.85,
+  "longitude": 65.51,
+  "current_units": { "temperature_2m": "°C", "wind_speed_10m": "km/h" },
+  "current": { "time": "2026-12-03T09:00", "temperature_2m": -3.5, "wind_speed_10m": 12.4 }
+}

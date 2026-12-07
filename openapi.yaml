@@ -1,0 +1,926 @@
+openapi: 3.0.3
+info:
+  title: QalaFest Ops API
+  version: 1.0.0
+  description: 'Уақыт UTC ішінде сақталады, интерфейс Asia/Qyzylorda бойынша көрсетеді.
+    Аралық [басы, соңы). Байланыстар: Venue 1—N Event; Event 1—N Booking; RoleAssignment
+    N—0..1 Venue; AuditEvent N—1 Venue.'
+paths:
+  /api/events:
+    get:
+      summary: Іс-шаралар (startsAt, id бойынша)
+      security:
+      - {}
+      - bearer: []
+      responses:
+        '200':
+          description: Сәтті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: venueId
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - published
+          - completed
+          - cancelled
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+    post:
+      summary: Іс-шара жасау
+      security:
+      - bearer: []
+      responses:
+        '201':
+          description: Алғашқы сәтті жауап
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '200':
+          description: 'Сол кілтпен қайталау: сақталған жауап'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCreate'
+  /api/events/{id}:
+    get:
+      summary: Бір іс-шара
+      security:
+      - {}
+      - bearer: []
+      responses:
+        '200':
+          description: Сәтті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      summary: Іс-шараны өзгерту
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: Сәтті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventPatch'
+  /api/me/bookings:
+    get:
+      summary: Менің броньдарым (createdAt, id)
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: Сәтті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - rejected
+          - cancelled
+      - name: eventId
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+  /api/ops/queue:
+    get:
+      summary: Өңдеу кезегі, әдепкі күйі pending
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: Сәтті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - rejected
+          - cancelled
+      - name: eventId
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+  /api/bookings:
+    post:
+      summary: Бронь жасау
+      security:
+      - bearer: []
+      responses:
+        '201':
+          description: Алғашқы сәтті жауап
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '200':
+          description: 'Сол кілтпен қайталау: сақталған жауап'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreate'
+  /api/bookings/{id}:
+    patch:
+      summary: Бронь күйін өзгерту
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: Сәтті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingPatch'
+  /api/audit:
+    get:
+      summary: Аудит (жаңасы бірінші)
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: Сәтті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+      parameters:
+      - name: venueId
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+  /api/weather:
+    get:
+      summary: Ауа райы (Open-Meteo)
+      security:
+      - {}
+      - bearer: []
+      responses:
+        '200':
+          description: Сәтті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Weather'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: venueId
+        in: query
+        schema:
+          type: string
+  /api/changes:
+    get:
+      summary: afterSeq-тен кейінгі өзгерістер
+      security:
+      - {}
+      - bearer: []
+      responses:
+        '200':
+          description: Сәтті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Changes'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+      parameters:
+      - name: afterSeq
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  schemas:
+    Venue:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - latitude
+      - longitude
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+    Event:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - venueId
+      - title
+      - description
+      - status
+      - capacity
+      - startsAt
+      - endsAt
+      - version
+      - venueName
+      - remaining
+      properties:
+        id:
+          type: string
+        venueId:
+          type: string
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        status:
+          type: string
+          enum:
+          - draft
+          - published
+          - completed
+          - cancelled
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        venueName:
+          type: string
+        remaining:
+          type: integer
+    EventCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - venueId
+      - title
+      - description
+      - status
+      - capacity
+      - startsAt
+      - endsAt
+      properties:
+        venueId:
+          type: string
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        status:
+          type: string
+          enum:
+          - draft
+          - published
+          - completed
+          - cancelled
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+    EventPatch:
+      type: object
+      additionalProperties: false
+      required:
+      - expectedVersion
+      properties:
+        venueId:
+          type: string
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        status:
+          type: string
+          enum:
+          - draft
+          - published
+          - completed
+          - cancelled
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        expectedVersion:
+          type: integer
+    Booking:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - eventId
+      - userId
+      - seats
+      - status
+      - version
+      - createdAt
+      properties:
+        id:
+          type: string
+        eventId:
+          type: string
+        userId:
+          type: string
+        seats:
+          type: integer
+        status:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - rejected
+          - cancelled
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    BookingCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - eventId
+      - seats
+      - expectedVersion
+      properties:
+        eventId:
+          type: string
+        seats:
+          type: integer
+          minimum: 1
+          maximum: 10
+        expectedVersion:
+          type: integer
+    BookingPatch:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - expectedVersion
+      properties:
+        status:
+          type: string
+          enum:
+          - confirmed
+          - rejected
+          - cancelled
+        expectedVersion:
+          type: integer
+    RoleAssignment:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - userId
+      - role
+      - venueId
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        role:
+          type: string
+          enum:
+          - visitor
+          - coordinator
+          - admin
+        venueId:
+          type: string
+          nullable: true
+    AuditEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - seq
+      - at
+      - actorId
+      - actorRole
+      - action
+      - entityId
+      - venueId
+      - ownerId
+      - isPublic
+      - version
+      properties:
+        seq:
+          type: integer
+        at:
+          type: string
+          format: date-time
+        actorId:
+          type: string
+        actorRole:
+          type: string
+          enum:
+          - visitor
+          - coordinator
+          - admin
+        action:
+          type: string
+          enum:
+          - event.created
+          - event.updated
+          - booking.created
+          - booking.updated
+        entityId:
+          type: string
+        venueId:
+          type: string
+        ownerId:
+          type: string
+          nullable: true
+        isPublic:
+          type: boolean
+        version:
+          type: integer
+    Change:
+      type: object
+      additionalProperties: false
+      required:
+      - seq
+      - at
+      - action
+      - entityId
+      - version
+      properties:
+        seq:
+          type: integer
+        at:
+          type: string
+          format: date-time
+        action:
+          type: string
+          enum:
+          - event.created
+          - event.updated
+          - booking.created
+          - booking.updated
+        entityId:
+          type: string
+        version:
+          type: integer
+    Changes:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextSeq
+      - hasMore
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Change'
+        nextSeq:
+          type: integer
+        hasMore:
+          type: boolean
+    Weather:
+      type: object
+      additionalProperties: false
+      required:
+      - temperature
+      - wind
+      - fetchedAt
+      - stale
+      - source
+      properties:
+        temperature:
+          type: object
+          additionalProperties: false
+          required:
+          - value
+          - unit
+          properties:
+            value:
+              type: number
+            unit:
+              type: string
+        wind:
+          type: object
+          additionalProperties: false
+          required:
+          - value
+          - unit
+          properties:
+            value:
+              type: number
+            unit:
+              type: string
+        fetchedAt:
+          type: string
+          format: date-time
+        stale:
+          type: boolean
+        source:
+          type: object
+          additionalProperties: false
+          required:
+          - name
+          - url
+          - license
+          - licenseUrl
+          properties:
+            name:
+              type: string
+            url:
+              type: string
+            license:
+              type: string
+            licenseUrl:
+              type: string
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - requestId
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: string
+        requestId:
+          type: string
+    EventPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+    BookingPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+    AuditPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+  responses:
+    E400:
+      description: Сұрау, JSON, сүзгі немесе тақырып пішімі қате
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E401:
+      description: Токен жоқ немесе жарамсыз
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: Рөлге рұқсат жоқ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: Табылмады немесе көрінбейді
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Нұсқа, күй, орын, уақыт немесе идемпотенттілік қайшылығы
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: Өріс мәндері жарамсыз
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E429:
+      description: Сұрау шегі асты (Retry-After)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E503:
+      description: Сақтау орны немесе ауа райы қолжетімсіз
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
