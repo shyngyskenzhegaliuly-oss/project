@@ -293,6 +293,14 @@ footer {
     animation-delay: calc(var(--i, 0) * 70ms);
 }
 
+.source {
+    animation: appear 0.6s ease 0.1s both;
+}
+
+#status:not(:empty) {
+    animation: appear 0.5s ease both;
+}
+
 .logo {
     animation: drop 0.6s ease both;
 }
