@@ -7,7 +7,29 @@
     --text-soft: #52657d;
     --accent: #2f74b5;
     --accent-dark: #245d93;
-    --hero: #d3deec;
+    --btn: #2f74b5;
+    --btn-hover: #245d93;
+    --hero-from: #d3deec;
+    --hero-to: #c2d3e8;
+    --disabled-bg: #d5dde8;
+    --disabled-text: #64748b;
+}
+
+:root[data-theme="dark"] {
+    --bg: #11151b;
+    --box: #181d25;
+    --card: #212733;
+    --border: #313a49;
+    --text: #e6ebf2;
+    --text-soft: #a3afc0;
+    --accent: #5da2e6;
+    --accent-dark: #8dbdf0;
+    --btn: #2f6fb0;
+    --btn-hover: #3d82c8;
+    --hero-from: #1d2a3d;
+    --hero-to: #243a56;
+    --disabled-bg: #2b3340;
+    --disabled-text: #7f8b9d;
 }
 
 * {
@@ -63,7 +85,7 @@ main {
 
 .hero {
     padding: 60px 40px;
-    background: linear-gradient(135deg, #d3deec, #c2d3e8);
+    background: linear-gradient(135deg, var(--hero-from), var(--hero-to));
     border-radius: 20px;
 }
 
@@ -137,7 +159,7 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--accent);
+    background: var(--btn);
     color: white;
     border-radius: 50%;
     font-weight: bold;
@@ -150,7 +172,7 @@ main {
 .btn {
     display: inline-block;
     padding: 15px 25px;
-    background: var(--accent);
+    background: var(--btn);
     color: white;
     border-radius: 10px;
 }
@@ -210,12 +232,12 @@ main {
 }
 
 .event-button {
-    background: var(--accent);
+    background: var(--btn);
 }
 
 .event-button:disabled {
-    background: #d5dde8;
-    color: #64748b;
+    background: var(--disabled-bg);
+    color: var(--disabled-text);
     cursor: not-allowed;
 }
 
@@ -229,22 +251,112 @@ footer {
     color: var(--text-soft);
 }
 
-/* @keyframes appear {
+@keyframes appear {
     from {
         opacity: 0;
-        transform: translateY(30px);
+        transform: translateY(25px);
     }
     to {
         opacity: 1;
         transform: translateY(0);
     }
-} */
+}
+
+@keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes drop {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 
 .hero,
 .page-heading,
+.form,
+.stat,
+.search,
+#weather {
+    animation: appear 0.6s ease both;
+}
+
+.card {
+    animation: appear 0.6s ease both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.logo {
+    animation: drop 0.6s ease both;
+}
+
+nav {
+    animation: drop 0.6s ease 0.1s both;
+}
+
+footer {
+    animation: fade 1s ease 0.4s both;
+}
+
+.stat:nth-child(2) { animation-delay: 0.1s; }
+.stat:nth-child(3) { animation-delay: 0.2s; }
+.stat,
+.step-number {
+    transition: 0.3s;
+}
+
+.stat:hover {
+    transform: translateY(-5px);
+}
+
+.step:hover .step-number {
+    transform: rotate(360deg) scale(1.1);
+}
+
+nav a {
+    position: relative;
+    padding-bottom: 4px;
+}
+
+nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+}
+
+nav a:hover::after {
+    transform: scaleX(1);
+}
+
+.btn:active,
+.event-button:active,
+.delete-button:active,
+.theme-toggle:active {
+    transform: scale(0.95);
+}
+
+body,
+nav,
+main,
 .card,
-.form {
-    animation: appear 0.6s ease;
+.booking::before,
+.form,
+.form input,
+.search {
+    transition: background-color 0.4s, border-color 0.4s, color 0.4s, transform 0.3s;
 }
 
 .card,
@@ -268,7 +380,7 @@ nav a:hover {
 
 .btn:not(.btn-light):hover,
 .event-button:not(:disabled):hover {
-    background: var(--accent-dark);
+    background: var(--btn-hover);
 }
 
 main:has(.form) {
@@ -344,5 +456,145 @@ main:has(.form) {
 
     .hero h2 {
         font-size: 28px;
+    }
+}
+
+#bookings-list,
+#events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.booking {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.booking::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(340px, 100%);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    transition: width 0.45s ease, background-color 0.4s, border-color 0.4s;
+}
+
+.booking:hover::before {
+    border-color: var(--accent);
+}
+
+.booking.open::before {
+    width: 100%;
+}
+
+.booking.enter {
+    animation: appear 0.5s ease both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.booking > * {
+    position: relative;
+}
+
+.booking-head {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: min(340px, 100%);
+    padding: 16px 20px;
+    border: none;
+    background: none;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--accent);
+    text-align: left;
+    cursor: pointer;
+}
+
+.booking-icon {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    background: var(--box);
+    border-radius: 50%;
+    transition: transform 0.4s;
+}
+
+.booking-head:hover .booking-icon,
+.booking.open .booking-icon {
+    transform: scale(1.12) rotate(-8deg);
+}
+
+.booking-info {
+    display: none;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 25px;
+    padding: 14px 18px 14px 0;
+    color: var(--text-soft);
+}
+
+.booking.open .booking-info {
+    display: flex;
+    animation: fade 0.4s ease 0.2s both;
+}
+
+.booking-info .delete-button,
+.booking-info .event-button {
+    margin: 0 0 0 auto;
+    padding: 10px 18px;
+}
+
+.booking-info .booking-text {
+    flex-basis: 100%;
+}
+
+.theme-toggle {
+    padding: 6px 12px;
+    font-size: 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.theme-toggle:hover {
+    transform: rotate(20deg) scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .booking.open {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .booking-head {
+        width: 100%;
+    }
+
+    .booking-info {
+        padding: 0 18px 14px;
     }
 }

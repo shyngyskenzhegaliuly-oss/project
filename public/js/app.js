@@ -1,3 +1,14 @@
+function savedTheme() {
+    try {
+        return localStorage.getItem("theme");
+    } catch {
+        return null;
+    }
+}
+
+document.documentElement.dataset.theme =
+    savedTheme() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
 const images = {
     "e-1": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNBTmGKzqdBpRdegagOjElnmDT4U5vDtzz_72FgUgZ9WczE8F7JhcJGt9f&s=10",
     "e-2": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4VnqZ42QMRvOs5oDUgRDChtNEofyFFj0UvwCIU97w5hA7dO3Ce74jbeYH&s=10",
@@ -86,7 +97,8 @@ function eventCard(event) {
         element("h3", event.title),
         element("p", event.description),
         element("p", "📅 " + formatTime(event.startsAt), "event-info"),
-        element("p", "📍 " + event.venueName, "event-info")
+        element("p", "📍 " + event.venueName, "event-info"),
+        element("p", "👥 Орындар: " + (event.capacity - event.remaining) + "/" + event.capacity, "event-info")
     );
 
     return card;
@@ -125,6 +137,7 @@ async function renderEvents() {
     controller?.abort();
     const current = new AbortController();
     controller = current;
+    const opened = openIds(eventsList);
 
     try {
         const [data, bookings] = await Promise.all([
@@ -135,15 +148,23 @@ async function renderEvents() {
 
         const events = checkList(data, isEvent);
         eventsList.replaceChildren(...events.map((event) => {
-            const card = eventCard(event);
             const booked = bookings.some((b) => b.eventId === event.id);
             const button = element("button", booked ? "Брондалған" : "Брондау", "event-button");
 
             button.disabled = booked || event.remaining === 0 || event.status !== "published";
             button.addEventListener("click", () => bookEvent(event, button));
-            card.append(element("p", "Бос орын: " + event.remaining, "event-info"), button);
-            return card;
+
+            const item = rowItem(event.id, event, [
+                event.description,
+                "📅 " + formatTime(event.startsAt),
+                "📍 " + event.venueName,
+                seatsLine(event)
+            ], button);
+            item.firstChild.nextSibling.firstChild.className = "booking-text";
+            if (opened.has(event.id)) item.classList.add("open");
+            return item;
         }));
+        markEnter(eventsList);
         statusText.textContent = events.length ? "" : "Ештеңе табылмады.";
     } catch (error) {
         if (current === controller && error.name !== "AbortError") {
@@ -170,23 +191,65 @@ async function removeBooking(booking, button) {
     if (message) statusText.textContent = message;
 }
 
+const icons = { "e-1": "🎵", "e-2": "🖼️", "e-3": "🎨", "e-4": "🍜", "e-5": "💃", "e-6": "🎬" };
+
+function rowItem(id, event, lines, button) {
+    const item = element("div", "", "booking");
+    const head = element("button", "", "booking-head");
+    const info = element("div", "", "booking-info");
+
+    item.dataset.id = id;
+    head.type = "button";
+    head.setAttribute("aria-expanded", "false");
+    head.append(element("span", icons[event.id] || "🎫", "booking-icon"), element("span", event.title));
+    head.addEventListener("click", () => {
+        const open = item.classList.toggle("open");
+        head.setAttribute("aria-expanded", String(open));
+    });
+
+    info.append(...lines.map((line) => element("p", line)), button);
+    item.append(head, info);
+    return item;
+}
+
+function seatsLine(event) {
+    return "👥 Орындар: " + (event.capacity - event.remaining) + "/" + event.capacity;
+}
+
+function openIds(list) {
+    return new Set([...list.querySelectorAll(".booking.open")].map((n) => n.dataset.id));
+}
+
+function bookingItem(booking, event) {
+    const button = element("button", "Броньды жою", "delete-button");
+    button.addEventListener("click", () => removeBooking(booking, button));
+
+    return rowItem(booking.id, event, [
+        "📅 " + formatTime(event.startsAt),
+        "📍 " + event.venueName,
+        seatsLine(event),
+        "🎟️ Сіздің бронь: " + booking.seats,
+        "Күйі: " + statusNames[booking.status]
+    ], button);
+}
+
 async function renderBookings() {
+    const opened = openIds(bookingsList);
+
     try {
-        const bookings = await activeBookings();
-        const cards = await Promise.all(bookings.map(async (booking) => {
+        const bookings = (await activeBookings()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        const items = await Promise.all(bookings.map(async (booking) => {
             const event = await api("/api/events/" + booking.eventId).catch(() => null);
             if (!isEvent(event)) return null;
 
-            const card = eventCard(event);
-            const button = element("button", "Броньды жою", "delete-button");
-
-            button.addEventListener("click", () => removeBooking(booking, button));
-            card.append(element("p", "Күйі: " + statusNames[booking.status], "event-info"), button);
-            return card;
+            const item = bookingItem(booking, event);
+            if (opened.has(booking.id)) item.classList.add("open");
+            return item;
         }));
 
-        const visible = cards.filter(Boolean);
+        const visible = items.filter(Boolean);
         bookingsList.replaceChildren(...visible);
+        markEnter(bookingsList);
         statusText.textContent = visible.length ? "" : "Сізде әзірге бронь жоқ.";
     } catch (error) {
         statusText.textContent = error.message;
@@ -247,8 +310,69 @@ if (homeList) {
         .then((data) => {
             const events = checkList(data, isEvent);
             homeList.replaceChildren(...events.map((event) => eventCard(event)));
+            stagger();
         })
         .catch(() => {
             homeList.replaceChildren(element("p", "Іс-шаралар уақытша қолжетімсіз.", "empty-message"));
         });
 }
+
+const entered = new Set();
+
+function markEnter(list) {
+    if (entered.has(list.id)) return;
+    entered.add(list.id);
+    [...list.children].forEach((node, i) => {
+        node.classList.add("enter");
+        node.style.setProperty("--i", i);
+    });
+}
+
+function stagger() {
+    document.querySelectorAll(".cards").forEach((list) => {
+        [...list.children].forEach((node, i) => node.style.setProperty("--i", i));
+    });
+}
+
+function countUp() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(".stat strong").forEach((node) => {
+        const end = Number(node.textContent);
+        let value = 0;
+        node.textContent = "0";
+        const timer = setInterval(() => {
+            value++;
+            node.textContent = String(value);
+            if (value >= end) clearInterval(timer);
+        }, 120);
+    });
+}
+
+function setupThemeButton() {
+    const nav = document.querySelector("nav");
+    if (!nav) return;
+
+    const button = element("button", "", "theme-toggle");
+    button.type = "button";
+    button.setAttribute("aria-label", "Түнгі режимді ауыстыру");
+
+    const show = () => {
+        button.textContent = document.documentElement.dataset.theme === "dark" ? "☀️" : "🌙";
+    };
+
+    button.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try {
+            localStorage.setItem("theme", next);
+        } catch {}
+        show();
+    });
+
+    show();
+    nav.append(button);
+}
+
+stagger();
+countUp();
+setupThemeButton();
