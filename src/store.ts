@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { dirname } from "node:path";
 import { ApiError } from "./errors.ts";
 import { parseDatabase } from "./validate.ts";
-import type { Database } from "./types.ts";
+import type { Booking, Database } from "./types.ts";
 
 function seed(): Database {
   const titles = [
@@ -13,6 +13,26 @@ function seed(): Database {
     ["Би фестивалі", "Заманауи және дәстүрлі би қойылымдары.", "v-stage"],
     ["Кино кеші", "Ашық аспан астындағы кино көрсетілімі.", "v-square"],
   ];
+  const sizes = [
+    { capacity: 120, taken: 70 },
+    { capacity: 60, taken: 24 },
+    { capacity: 30, taken: 18 },
+    { capacity: 200, taken: 145 },
+    { capacity: 80, taken: 52 },
+    { capacity: 150, taken: 96 },
+  ];
+  const bookings: Booking[] = sizes.flatMap(({ taken }, i) => {
+    const seats = Array.from({ length: Math.ceil(taken / 10) }, (_, n) => Math.min(10, taken - n * 10));
+    return seats.map((count, n) => ({
+      id: `b-seed-${i + 1}-${n + 1}`,
+      eventId: `e-${i + 1}`,
+      userId: `guest-${i + 1}-${n + 1}`,
+      seats: count,
+      status: "confirmed" as const,
+      version: 1,
+      createdAt: `2026-12-01T10:${String(n).padStart(2, "0")}:00.000Z`,
+    }));
+  });
   const venue = (id: string, name: string) => ({ id, name, latitude: 44.85, longitude: 65.51 });
   return {
     venues: [
@@ -27,12 +47,12 @@ function seed(): Database {
       title: title!,
       description: description!,
       status: "published",
-      capacity: 50,
+      capacity: sizes[i]!.capacity,
       version: 1,
       startsAt: `2026-12-${15 + i}T13:00:00.000Z`,
       endsAt: `2026-12-${15 + i}T15:00:00.000Z`,
     })),
-    bookings: [],
+    bookings,
     roles: [
       { id: "r-1", userId: "u-visitor", role: "visitor", venueId: null },
       { id: "r-2", userId: "u-visitor2", role: "visitor", venueId: null },
