@@ -137,24 +137,6 @@ footer {
     text-align: center;
 }
 
-/* @keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-} */
-
-.hero,
-.page-heading,
-.card,
-.form {
-    animation: appear 0.6s ease;
-}
-
 .card,
 .btn,
 .event-button,
