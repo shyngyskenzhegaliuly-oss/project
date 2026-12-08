@@ -239,3 +239,16 @@ if (eventsList) {
     search.addEventListener("input", renderEvents);
     loadWeather();
 }
+
+const homeList = document.getElementById("home-events");
+
+if (homeList) {
+    api("/api/events?pageSize=3")
+        .then((data) => {
+            const events = checkList(data, isEvent);
+            homeList.replaceChildren(...events.map((event) => eventCard(event)));
+        })
+        .catch(() => {
+            homeList.replaceChildren(element("p", "Іс-шаралар уақытша қолжетімсіз.", "empty-message"));
+        });
+}
